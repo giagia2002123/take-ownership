@@ -1,30 +1,114 @@
+/* ── Brand tokens ─────────────────────────────────────── */
 :root {
-  --color-primary: #06D6A0;
-  --color-secondary: #FFC145;
-  --color-tertiary: #F78C6B;
-  --color-info: #118AB2;
-  --color-highlight: #EF476F;
-  --color-midnight: #073B4C;
-  --color-sea-mist: #CDD8DB;
-  --color-bg: #F0F4F5;
-  --color-panel: #ffffff;
-  --font-body: 'Instrument Sans', sans-serif;
-  --font-accent: 'Instrument Serif', serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Palette */
+  --c-primary:   #06D6A0;   /* Sea Green */
+  --c-secondary: #FFC145;   /* Marigold  */
+  --c-tertiary:  #F78C6B;   /* Coral     */
+  --c-info:      #118AB2;   /* Cerulean  */
+  --c-alert:     #EF476F;   /* Raspberry */
+  --c-midnight:  #073B4C;
+  --c-sea-mist:  #CDD8DB;
+  --c-bg:        #F0F4F5;
+  --c-panel:     #ffffff;
+
+  /* Darkened variants for small text on light surfaces */
+  --c-primary-text:   #04a07a;
+  --c-secondary-text: #b88500;
+  --c-tertiary-text:  #c95e35;
+
+  /* Legacy aliases kept for components that already use them */
+  --color-primary:   var(--c-primary);
+  --color-secondary: var(--c-secondary);
+  --color-tertiary:  var(--c-tertiary);
+  --color-info:      var(--c-info);
+  --color-highlight: var(--c-alert);
+  --color-midnight:  var(--c-midnight);
+  --color-sea-mist:  var(--c-sea-mist);
+  --color-bg:        var(--c-bg);
+  --color-panel:     var(--c-panel);
+
+  /* Typography */
+  --font-body:  'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono:  'JetBrains Mono', 'Courier New', monospace;
+
+  /* Legacy alias */
+  --font-accent: var(--font-serif);
+
+  /* Layout */
   --radius: 12px;
+  --shadow-card: 0 1px 3px rgba(7,59,76,.07), 0 2px 8px rgba(7,59,76,.05);
+  --shadow-card-hover: 0 4px 16px rgba(7,59,76,.12);
 }
 
+/* ── Reset ────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── Base ─────────────────────────────────────────────── */
+html { font-size: 16px; }
 
 body {
   font-family: var(--font-body);
-  background: var(--color-bg);
-  color: var(--color-midnight);
+  font-size: 1rem;
+  line-height: 1.5;
+  background: var(--c-bg);
+  color: var(--c-midnight);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
+/* ── Typography ───────────────────────────────────────── */
+h1, h2, h3, h4 {
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--c-midnight);
+  line-height: 1.2;
+}
+
+/* ── Links ────────────────────────────────────────────── */
 a { color: inherit; text-decoration: none; }
 
-button { font-family: var(--font-body); cursor: pointer; }
+/* ── Buttons ──────────────────────────────────────────── */
+button {
+  font-family: var(--font-body);
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+button:disabled { cursor: not-allowed; }
 
-input, select, textarea { font-family: var(--font-body); }
+/* ── Form elements ────────────────────────────────────── */
+input, select, textarea {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--c-midnight);
+  background: var(--c-bg);
+  border: 1.5px solid var(--c-sea-mist);
+  border-radius: 8px;
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color .15s;
+  width: 100%;
+  display: block;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--c-primary);
+}
+
+/* ── Panels ───────────────────────────────────────────── */
+/* White, rounded, no outline/border per brand rules */
+.panel {
+  background: var(--c-panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-card);
+}
+
+/* ── Money / mono ─────────────────────────────────────── */
+.mono { font-family: var(--font-mono); }
+
+/* ── Utility ─────────────────────────────────────────── */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  padding: 0; margin: -1px; overflow: hidden;
+  clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}

@@ -8,8 +8,8 @@ export function Header() {
 
   return (
     <header style={{
-      background: 'var(--color-midnight)',
-      color: 'var(--color-sea-mist)',
+      background: 'var(--c-midnight)',
+      color: 'var(--c-sea-mist)',
       padding: '0 24px',
       height: 56,
       display: 'flex',
@@ -18,46 +18,61 @@ export function Header() {
       position: 'sticky',
       top: 0,
       zIndex: 100,
+      /* no border-bottom — brand says avoid single-line page-top borders */
     }}>
-      <Link to="/" style={{ fontWeight: 700, fontSize: '1.1rem', color: 'var(--color-primary)', letterSpacing: '-0.5px' }}>
+      <Link to="/" style={{
+        fontFamily: 'var(--font-body)',
+        fontWeight: 700,
+        fontSize: '1.05rem',
+        color: 'var(--c-primary)',
+        letterSpacing: '-0.3px',
+      }}>
         Take Ownership
       </Link>
+
       <nav style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
-        {!isAdmin && (
+        {isAdmin ? (
           <>
-            <Link to="/" style={{ color: 'var(--color-sea-mist)', fontSize: '0.9rem' }}>Shop</Link>
-            <Link to="/cart" style={{ position: 'relative', color: 'var(--color-sea-mist)', fontSize: '0.9rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+            <NavLink to="/admin/products">Products</NavLink>
+            <NavLink to="/admin/orders">Orders</NavLink>
+            <Link to="/" style={{ fontSize: '0.85rem', color: 'var(--c-primary)', fontWeight: 600 }}>← Store</Link>
+          </>
+        ) : (
+          <>
+            <NavLink to="/">Shop</NavLink>
+            <Link to="/cart" style={{
+              display: 'flex', alignItems: 'center', gap: 6,
+              fontSize: '0.9rem', color: 'var(--c-sea-mist)', fontWeight: 500,
+            }}>
               Cart
               {totalCount > 0 && (
                 <span style={{
-                  background: 'var(--color-highlight)',
+                  background: 'var(--c-alert)',
                   color: '#fff',
                   borderRadius: '50%',
-                  width: 20,
-                  height: 20,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '0.75rem',
+                  width: 20, height: 20,
+                  display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
                   fontFamily: 'var(--font-mono)',
+                  fontSize: '0.72rem',
                   fontWeight: 700,
+                  lineHeight: 1,
                 }}>
                   {totalCount}
                 </span>
               )}
             </Link>
+            <NavLink to="/admin/products" style={{ opacity: 0.45, fontSize: '0.82rem' }}>Admin</NavLink>
           </>
-        )}
-        {isAdmin ? (
-          <>
-            <Link to="/admin/products" style={{ color: 'var(--color-sea-mist)', fontSize: '0.9rem' }}>Products</Link>
-            <Link to="/admin/orders" style={{ color: 'var(--color-sea-mist)', fontSize: '0.9rem' }}>Orders</Link>
-            <Link to="/" style={{ color: 'var(--color-primary)', fontSize: '0.9rem' }}>← Store</Link>
-          </>
-        ) : (
-          <Link to="/admin/products" style={{ color: 'var(--color-sea-mist)', fontSize: '0.85rem', opacity: 0.6 }}>Admin</Link>
         )}
       </nav>
     </header>
+  )
+}
+
+function NavLink({ to, children, style }: { to: string; children: React.ReactNode; style?: React.CSSProperties }) {
+  return (
+    <Link to={to} style={{ fontSize: '0.9rem', color: 'var(--c-sea-mist)', fontWeight: 500, ...style }}>
+      {children}
+    </Link>
   )
 }

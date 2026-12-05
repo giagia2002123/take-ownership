@@ -30,35 +30,30 @@ export function Home() {
   }, [search, category, grade, sort])
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '24px 16px' }}>
-      <h1 style={{ fontWeight: 700, fontSize: '1.6rem', marginBottom: 4 }}>
-        Thiết bị đã qua sử dụng
-      </h1>
-      <p style={{ fontSize: '1rem', color: '#5a7a85', marginBottom: 24 }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto', padding: '32px 20px' }}>
+      <h1 style={{ fontSize: '1.6rem', marginBottom: 4 }}>Thiết bị đã qua sử dụng</h1>
+      <p style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', color: '#5a7a85', marginBottom: 28 }}>
         Mỗi thiết bị đều đã kiểm tra và ghi rõ tình trạng.
       </p>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
+      {/* Filters */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginBottom: 28 }}>
         <input
-          type="text"
+          type="search"
           placeholder="Search by name…"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          style={inputStyle}
+          style={{ maxWidth: 220 }}
         />
-        <select value={category} onChange={e => setCategory(e.target.value)} style={inputStyle}>
+        <select value={category} onChange={e => setCategory(e.target.value)} style={{ maxWidth: 180 }}>
           <option value="">All categories</option>
-          {categories.map(c => (
-            <option key={c.slug} value={c.slug}>{c.name}</option>
-          ))}
+          {categories.map(c => <option key={c.slug} value={c.slug}>{c.name}</option>)}
         </select>
-        <select value={grade} onChange={e => setGrade(e.target.value)} style={inputStyle}>
+        <select value={grade} onChange={e => setGrade(e.target.value)} style={{ maxWidth: 150 }}>
           <option value="">All grades</option>
-          {grades.map(g => (
-            <option key={g.code} value={g.code}>Grade {g.code}</option>
-          ))}
+          {grades.map(g => <option key={g.code} value={g.code}>Grade {g.code}</option>)}
         </select>
-        <select value={sort} onChange={e => setSort(e.target.value)} style={inputStyle}>
+        <select value={sort} onChange={e => setSort(e.target.value)} style={{ maxWidth: 190 }}>
           <option value="">Sort by</option>
           <option value="price_asc">Price: low → high</option>
           <option value="price_desc">Price: high → low</option>
@@ -68,92 +63,68 @@ export function Home() {
       </div>
 
       {loading && <p style={{ color: '#5a7a85' }}>Loading…</p>}
-
-      {error && (
-        <p style={{ color: '#c0392b', background: '#fdecea', padding: '12px 16px', borderRadius: 8 }}>
-          {error}
-        </p>
-      )}
-
+      {error && <p style={{ color: 'var(--c-alert)', background: '#fff0f3', padding: '12px 16px', borderRadius: 8 }}>{error}</p>}
       {!loading && !error && products.length === 0 && (
         <p style={{ color: '#5a7a85' }}>No products match your filters.</p>
       )}
 
       {!loading && !error && (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-          gap: 20,
-        }}>
-          {products.map(p => (
-            <Link key={p.id} to={`/product/${p.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-              <div style={{
-                background: '#fff',
-                borderRadius: 10,
-                overflow: 'hidden',
-                boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
-                transition: 'box-shadow 0.15s',
-              }}
-                onMouseEnter={e => (e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.13)')}
-                onMouseLeave={e => (e.currentTarget.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)')}
-              >
-                {/* Photo */}
-                <div style={{ position: 'relative', aspectRatio: '4/3', background: '#f0f0f0' }}>
-                  {p.image ? (
-                    <img
-                      src={`/images/${p.image.replace('images/', '')}`}
-                      alt={p.name}
-                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    />
-                  ) : (
-                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#bbb', fontSize: '0.85rem' }}>
-                      No photo
-                    </div>
-                  )}
-                  {p.stock === 0 && (
-                    <div style={{
-                      position: 'absolute', inset: 0,
-                      background: 'rgba(0,0,0,0.5)',
-                      display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: '#fff', fontWeight: 700, fontSize: '1rem', letterSpacing: 1,
-                    }}>
-                      Sold out
-                    </div>
-                  )}
-                </div>
-
-                {/* Info */}
-                <div style={{ padding: '12px 14px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontWeight: 600, fontSize: '0.9rem', lineHeight: 1.3 }}>{p.name}</span>
-                    <GradeBadge grade={p.grade} />
-                  </div>
-
-                  {p.battery !== null && (
-                    <div style={{ marginBottom: 6 }}>
-                      <BatteryBar value={p.battery} />
-                    </div>
-                  )}
-
-                  <div style={{ fontFamily: 'var(--font-mono, monospace)', fontWeight: 700, fontSize: '1rem' }}>
-                    <Money amount={p.price} />
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ))}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(230px, 1fr))', gap: 20 }}>
+          {products.map(p => <ProductCard key={p.id} product={p} />)}
         </div>
       )}
     </div>
   )
 }
 
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  border: '1px solid #ccc',
-  borderRadius: 8,
-  fontSize: '0.9rem',
-  background: '#fff',
-  outline: 'none',
-  minWidth: 150,
+function ProductCard({ product: p }: { product: Product }) {
+  const [hover, setHover] = useState(false)
+  return (
+    <Link to={`/product/${p.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
+      <div
+        onMouseEnter={() => setHover(true)}
+        onMouseLeave={() => setHover(false)}
+        style={{
+          background: '#fff',
+          borderRadius: 'var(--radius)',
+          overflow: 'hidden',
+          boxShadow: hover ? 'var(--shadow-card-hover)' : 'var(--shadow-card)',
+          transition: 'box-shadow 0.18s',
+        }}
+      >
+        {/* Photo */}
+        <div style={{ position: 'relative', aspectRatio: '4/3', background: 'var(--c-bg)' }}>
+          {p.image
+            ? <img src={`/images/${p.image.replace('images/', '')}`} alt={p.name}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            : <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#bbb', fontSize: '0.82rem' }}>No photo</div>
+          }
+          {p.stock === 0 && (
+            <div style={{
+              position: 'absolute', inset: 0,
+              background: 'rgba(7,59,76,0.52)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              color: '#fff', fontWeight: 700, fontSize: '0.95rem', letterSpacing: 1,
+            }}>Sold out</div>
+          )}
+        </div>
+
+        {/* Info */}
+        <div style={{ padding: '12px 14px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 7 }}>
+            <span style={{ fontWeight: 600, fontSize: '0.88rem', lineHeight: 1.3 }}>{p.name}</span>
+            <GradeBadge grade={p.grade} />
+          </div>
+          {p.battery !== null && (
+            <div style={{ marginBottom: 8 }}>
+              <BatteryBar value={p.battery} />
+            </div>
+          )}
+          <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.95rem' }}>
+            <Money amount={p.price} />
+          </div>
+        </div>
+      </div>
+    </Link>
+  )
 }
