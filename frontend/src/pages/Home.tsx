@@ -14,34 +14,34 @@ export function Home() {
   const [grade, setGrade] = useState('')
   const [sort, setSort] = useState('')
   const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
   useEffect(() => {
-    getCategories().then(setCategories)
-    getGrades().then(setGrades)
+    getCategories().then(setCategories).catch(() => {})
+    getGrades().then(setGrades).catch(() => {})
   }, [])
 
   useEffect(() => {
     setLoading(true)
-    getProducts({ search, category, grade, sort }).then(data => {
-      setProducts(data)
-      setLoading(false)
-    })
+    setError('')
+    getProducts({ search, category, grade, sort })
+      .then(data => { setProducts(data); setLoading(false) })
+      .catch(() => { setError('Could not load products. Is the server running?'); setLoading(false) })
   }, [search, category, grade, sort])
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto', padding: '24px 16px' }}>
-      <h1 style={{ fontFamily: 'var(--font-body)', fontWeight: 700, fontSize: '1.6rem', marginBottom: 4 }}>
+      <h1 style={{ fontWeight: 700, fontSize: '1.6rem', marginBottom: 4 }}>
         Thiết bị đã qua sử dụng
       </h1>
-      <p style={{ fontFamily: 'var(--font-accent)', fontSize: '1.1rem', color: '#5a7a85', marginBottom: 24 }}>
+      <p style={{ fontSize: '1rem', color: '#5a7a85', marginBottom: 24 }}>
         Mỗi thiết bị đều đã kiểm tra và ghi rõ tình trạng.
       </p>
 
-      {/* Filters */}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <input
           type="text"
-          placeholder="Search by name..."
+          placeholder="Search by name…"
           value={search}
           onChange={e => setSearch(e.target.value)}
           style={inputStyle}
@@ -60,34 +60,45 @@ export function Home() {
         </select>
         <select value={sort} onChange={e => setSort(e.target.value)} style={inputStyle}>
           <option value="">Sort by</option>
-          <option value="price_asc">Price: low to high</option>
-          <option value="price_desc">Price: high to low</option>
+          <option value="price_asc">Price: low → high</option>
+          <option value="price_desc">Price: high → low</option>
           <option value="battery_desc">Battery: best first</option>
           <option value="battery_asc">Battery: worst first</option>
         </select>
       </div>
 
-      {loading ? (
-        <p>Loading...</p>
-      ) : (
+      {loading && <p style={{ color: '#5a7a85' }}>Loading…</p>}
+
+      {error && (
+        <p style={{ color: '#c0392b', background: '#fdecea', padding: '12px 16px', borderRadius: 8 }}>
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && products.length === 0 && (
+        <p style={{ color: '#5a7a85' }}>No products match your filters.</p>
+      )}
+
+      {!loading && !error && (
         <div style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
           gap: 20,
         }}>
           {products.map(p => (
-            <Link key={p.id} to={`/product/${p.id}`} style={{ textDecoration: 'none' }}>
+            <Link key={p.id} to={`/product/${p.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               <div style={{
-                background: 'var(--color-panel)',
-                borderRadius: 'var(--radius)',
+                background: '#fff',
+                borderRadius: 10,
                 overflow: 'hidden',
-                transition: 'box-shadow 0.2s',
-                boxShadow: '0 1px 4px rgba(7,59,76,0.08)',
+                boxShadow: '0 1px 4px rgba(0,0,0,0.08)',
+                transition: 'box-shadow 0.15s',
               }}
-                onMouseEnter={e => (e.currentTarget.style.boxShadow = '0 4px 16px rgba(7,59,76,0.14)')}
-                onMouseLeave={e => (e.currentTarget.style.boxShadow = '0 1px 4px rgba(7,59,76,0.08)')}
+                onMouseEnter={e => (e.currentTarget.style.boxShadow = '0 4px 14px rgba(0,0,0,0.13)')}
+                onMouseLeave={e => (e.currentTarget.style.boxShadow = '0 1px 4px rgba(0,0,0,0.08)')}
               >
-                <div style={{ position: 'relative', aspectRatio: '4/3', background: '#e8eff1' }}>
+                {/* Photo */}
+                <div style={{ position: 'relative', aspectRatio: '4/3', background: '#f0f0f0' }}>
                   {p.image ? (
                     <img
                       src={`/images/${p.image.replace('images/', '')}`}
@@ -95,27 +106,36 @@ export function Home() {
                       style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                     />
                   ) : (
-                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#aaa' }}>No photo</div>
+                    <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#bbb', fontSize: '0.85rem' }}>
+                      No photo
+                    </div>
                   )}
                   {p.stock === 0 && (
                     <div style={{
-                      position: 'absolute', inset: 0, background: 'rgba(7,59,76,0.55)',
+                      position: 'absolute', inset: 0,
+                      background: 'rgba(0,0,0,0.5)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      color: '#fff', fontWeight: 700, fontSize: '1.1rem',
-                    }}>Sold out</div>
+                      color: '#fff', fontWeight: 700, fontSize: '1rem', letterSpacing: 1,
+                    }}>
+                      Sold out
+                    </div>
                   )}
                 </div>
+
+                {/* Info */}
                 <div style={{ padding: '12px 14px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 8, marginBottom: 6 }}>
                     <span style={{ fontWeight: 600, fontSize: '0.9rem', lineHeight: 1.3 }}>{p.name}</span>
                     <GradeBadge grade={p.grade} />
                   </div>
+
                   {p.battery !== null && (
-                    <div style={{ marginBottom: 8 }}>
+                    <div style={{ marginBottom: 6 }}>
                       <BatteryBar value={p.battery} />
                     </div>
                   )}
-                  <div style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '1rem', color: 'var(--color-midnight)' }}>
+
+                  <div style={{ fontFamily: 'var(--font-mono, monospace)', fontWeight: 700, fontSize: '1rem' }}>
                     <Money amount={p.price} />
                   </div>
                 </div>
@@ -130,11 +150,10 @@ export function Home() {
 
 const inputStyle: React.CSSProperties = {
   padding: '8px 12px',
-  border: '1px solid #cdd8db',
+  border: '1px solid #ccc',
   borderRadius: 8,
   fontSize: '0.9rem',
-  background: 'var(--color-panel)',
-  color: 'var(--color-midnight)',
+  background: '#fff',
   outline: 'none',
-  minWidth: 160,
+  minWidth: 150,
 }
