@@ -1,16 +1,20 @@
 from backend.app.rules import calc_shipping, calc_total, validate_stock
 
 
-def test_shipping_free_at_threshold():
+def test_shipping_499999():
+    assert calc_shipping(499_999) == 30_000
+
+
+def test_shipping_500000():
     assert calc_shipping(500_000) == 0
+
+
+def test_shipping_500001():
+    assert calc_shipping(500_001) == 0
 
 
 def test_shipping_free_above_threshold():
     assert calc_shipping(600_000) == 0
-
-
-def test_shipping_charged_below_threshold():
-    assert calc_shipping(499_999) == 30_000
 
 
 def test_shipping_zero_subtotal():

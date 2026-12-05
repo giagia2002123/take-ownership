@@ -50,7 +50,7 @@ def create_order(body: OrderCreate):
         shipping_fee, total = calc_total(subtotal)
         order_id = uuid.uuid4().hex
         code = gen_code()
-        now = datetime.datetime.utcnow().isoformat()
+        now = datetime.datetime.now(datetime.UTC).isoformat()
 
         conn.execute(insert(orders).values(
             id=order_id,
