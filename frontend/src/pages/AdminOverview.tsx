@@ -58,9 +58,15 @@ export function AdminOverview() {
 
 function StatCard({ label, value, color }: { label: string; value: React.ReactNode; color: string }) {
   return (
-    <div style={{ background: '#fff', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow-card)', padding: '20px 22px' }}>
-      <div style={{ fontSize: '0.78rem', color: '#6b8c97', marginBottom: 8, fontWeight: 600 }}>{label}</div>
-      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.4rem', fontWeight: 700, color }}>{value}</div>
+    <div style={{
+      background: '#fff',
+      borderRadius: 'var(--radius)',
+      boxShadow: 'var(--shadow-card)',
+      padding: '22px 24px',
+      borderLeft: `4px solid ${color}`,
+    }}>
+      <div style={{ fontSize: '0.75rem', color: '#6b8c97', marginBottom: 10, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label}</div>
+      <div style={{ fontFamily: 'var(--font-mono)', fontSize: '1.5rem', fontWeight: 700, color: 'var(--c-midnight)' }}>{value}</div>
     </div>
   )
 }
