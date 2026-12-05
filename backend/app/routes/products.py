@@ -83,7 +83,8 @@ def create_product(body: ProductCreate):
 
 @router.put("/{product_id}")
 def update_product(product_id: str, body: ProductUpdate):
-    data = {k: v for k, v in body.model_dump().items() if v is not None}
+    # exclude_unset=False so that explicitly-sent nulls (battery=null, image=null) are written
+    data = body.model_dump()
     if not data:
         raise HTTPException(status_code=400, detail="No fields to update")
     with get_connection() as conn:
