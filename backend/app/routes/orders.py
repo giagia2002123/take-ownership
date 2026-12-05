@@ -6,7 +6,12 @@ from ..db import get_connection, products, orders, order_items
 from ..rules import calc_total, validate_stock
 import uuid, datetime, random, string
 
+import re
+
 router = APIRouter(prefix="/orders", tags=["orders"])
+
+PHONE_RE = re.compile(r'^0[0-9]{9}$')
+EMAIL_RE = re.compile(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
 
 
 class OrderItem(BaseModel):
@@ -32,6 +37,15 @@ def row_to_dict(row):
 
 @router.post("", status_code=201)
 def create_order(body: OrderCreate):
+    # Validate required fields
+    if not body.customer_name.strip():
+        raise HTTPException(status_code=422, detail="Name is required")
+    if not PHONE_RE.match(body.customer_phone.strip()):
+        raise HTTPException(status_code=422, detail="Phone must be 10 digits starting with 0")
+    if not EMAIL_RE.match(body.customer_email.strip()):
+        raise HTTPException(status_code=422, detail="Invalid email address")
+    if not body.customer_address.strip():
+        raise HTTPException(status_code=422, detail="Address is required")
     with get_connection() as conn:
         # Validate & compute subtotal
         subtotal = 0

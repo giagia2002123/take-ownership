@@ -82,3 +82,12 @@ export const getOrders = () =>
 
 export const updateOrderStatus = (id: string, status: string) =>
   api.patch<Order>(`/orders/${id}/status`, { status }).then(r => r.data)
+
+export interface Overview {
+  revenue: number
+  order_count: number
+  low_stock: Product[]
+}
+
+export const getOverview = () =>
+  api.get<Overview>('/overview').then(r => r.data)

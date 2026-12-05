@@ -33,6 +33,7 @@ export function Header() {
       <nav style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
         {isAdmin ? (
           <>
+            <NavLink to="/admin">Overview</NavLink>
             <NavLink to="/admin/products">Products</NavLink>
             <NavLink to="/admin/orders">Orders</NavLink>
             <Link to="/" style={{ fontSize: '0.85rem', color: 'var(--c-primary)', fontWeight: 600 }}>← Store</Link>

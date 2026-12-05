@@ -6,6 +6,7 @@ from pathlib import Path
 from .db import create_tables, engine, get_connection, products
 from .routes.products import router as products_router
 from .routes.orders import router as orders_router
+from .routes.overview import router as overview_router
 from sqlalchemy import select
 import json
 
@@ -50,6 +51,7 @@ app.add_middleware(
 
 app.include_router(products_router)
 app.include_router(orders_router)
+app.include_router(overview_router)
 
 if IMAGES_DIR.exists():
     app.mount("/images", StaticFiles(directory=str(IMAGES_DIR)), name="images")
