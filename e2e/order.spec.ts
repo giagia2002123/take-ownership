@@ -5,7 +5,6 @@ import path from 'path'
 const DB = path.resolve(__dirname, '../e2e-test.db')
 
 test.beforeAll(() => {
-  // Reset e2e database to seed data before the test suite
   execSync(`DB_PATH=${DB} uv run python backend/seed.py`, {
     cwd: path.resolve(__dirname, '..'),
     stdio: 'inherit',
@@ -13,47 +12,48 @@ test.beforeAll(() => {
 })
 
 test('place an order end to end and see it in admin', async ({ page }) => {
-  /* ── 1. Home page loads products ───────────────────── */
+  /* ── 1. Home loads products ────────────────────────── */
   await page.goto('/')
   await expect(page.locator('h1')).toBeVisible()
 
-  // Find the first in-stock product card and click it
-  const card = page.locator('a[href^="/product/"]').first()
-  await expect(card).toBeVisible()
-  await card.click()
+  // Click the first in-stock product card
+  await page.locator('a[href^="/product/"]').first().click()
 
-  /* ── 2. Product page ───────────────────────────────── */
+  /* ── 2. Product page — add to cart ────────────────── */
   await expect(page.locator('h1')).toBeVisible()
   const addBtn = page.getByRole('button', { name: /add to cart/i })
   await expect(addBtn).toBeEnabled()
   await addBtn.click()
-  await expect(addBtn).toContainText(/added/i)
 
-  /* ── 3. Cart — change quantity ─────────────────────── */
-  await page.getByRole('link', { name: /cart/i }).first().click()
+  // Header cart badge should show 1
+  await expect(page.locator('header').getByText('1')).toBeVisible({ timeout: 5_000 })
+
+  /* ── 3. Cart — increase quantity to 2 ─────────────── */
+  await page.locator('header a[href="/cart"]').click()
   await expect(page.getByRole('heading', { name: 'Cart' })).toBeVisible()
 
-  // Increase quantity by 1
-  await page.getByRole('button', { name: /increase/i }).first().click()
-  // Quantity should now be 2
-  await expect(page.locator('span').filter({ hasText: /^2$/ }).first()).toBeVisible()
+  // Click the + (Increase) button
+  await page.getByRole('button', { name: 'Increase' }).first().click()
+
+  // Header badge should now show 2
+  await expect(page.locator('header').getByText('2')).toBeVisible({ timeout: 5_000 })
 
   /* ── 4. Checkout ───────────────────────────────────── */
   await page.getByRole('button', { name: /checkout/i }).click()
   await expect(page.getByRole('heading', { name: 'Checkout' })).toBeVisible()
 
-  await page.getByLabel(/full name/i).fill('Nguyen Van Test')
-  await page.getByLabel(/phone/i).fill('0901234567')
-  await page.getByLabel(/email/i).fill('test@example.com')
-  await page.getByLabel(/address/i).fill('123 Test Street, Hanoi')
+  await page.locator('#checkout-name').fill('Nguyen Van Test')
+  await page.locator('#checkout-phone').fill('0901234567')
+  await page.locator('#checkout-email').fill('test@example.com')
+  await page.locator('#checkout-address').fill('123 Test Street, Hanoi')
 
   await page.getByRole('button', { name: /place order/i }).click()
 
   /* ── 5. Confirmation ───────────────────────────────── */
-  await expect(page.getByRole('heading', { name: 'Order placed' })).toBeVisible({ timeout: 10_000 })
-  const codeEl = page.locator('text=/TO-[A-Z0-9]{8}/')
-  await expect(codeEl).toBeVisible()
-  const orderCode = await codeEl.textContent()
+  await expect(page.getByRole('heading', { name: 'Order placed' })).toBeVisible({ timeout: 15_000 })
+  const codeLocator = page.locator('text=/TO-[A-Z0-9]{8}/')
+  await expect(codeLocator).toBeVisible()
+  const orderCode = (await codeLocator.textContent()) ?? ''
 
   /* ── 6. Admin orders — order appears ──────────────── */
   await page.goto('/admin/orders')

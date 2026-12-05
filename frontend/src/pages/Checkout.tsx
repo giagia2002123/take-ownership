@@ -92,13 +92,13 @@ export function Checkout() {
         <div style={{ background: '#fff', borderRadius: 'var(--radius)', boxShadow: 'var(--shadow-card)', padding: '20px 24px' }}>
           <h2 style={{ fontSize: '0.95rem', fontWeight: 600, marginBottom: 18 }}>Your details</h2>
 
-          <Field label="Full name"     value={form.name}    onChange={set('name')}    error={errors.name} />
-          <Field label="Phone number"  value={form.phone}   onChange={set('phone')}   error={errors.phone}   placeholder="0901234567" />
-          <Field label="Email"         value={form.email}   onChange={set('email')}   error={errors.email}   type="email" />
+          <Field label="Full name"     id="checkout-name"    value={form.name}    onChange={set('name')}    error={errors.name} />
+          <Field label="Phone number"  id="checkout-phone"   value={form.phone}   onChange={set('phone')}   error={errors.phone}   placeholder="0901234567" />
+          <Field label="Email"         id="checkout-email"   value={form.email}   onChange={set('email')}   error={errors.email}   type="email" />
 
           <div style={{ marginBottom: 16 }}>
-            <label style={lbl}>Address</label>
-            <textarea value={form.address} onChange={set('address')}
+            <label htmlFor="checkout-address" style={lbl}>Address</label>
+            <textarea id="checkout-address" value={form.address} onChange={set('address')}
               style={{ minHeight: 80, resize: 'vertical', borderColor: errors.address ? 'var(--c-alert)' : '' }} />
             {errors.address && <Err msg={errors.address} />}
           </div>
@@ -133,15 +133,15 @@ function Err({ msg }: { msg: string }) {
   return <p style={{ color: 'var(--c-alert)', fontSize: '0.78rem', marginTop: 4 }}>{msg}</p>
 }
 
-function Field({ label, value, onChange, error, type = 'text', placeholder }: {
+function Field({ label, value, onChange, error, type = 'text', placeholder, id }: {
   label: string; value: string
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void
-  error?: string; type?: string; placeholder?: string
+  error?: string; type?: string; placeholder?: string; id: string
 }) {
   return (
     <div style={{ marginBottom: 16 }}>
-      <label style={lbl}>{label}</label>
-      <input type={type} value={value} onChange={onChange} placeholder={placeholder}
+      <label htmlFor={id} style={lbl}>{label}</label>
+      <input id={id} type={type} value={value} onChange={onChange} placeholder={placeholder}
         style={{ borderColor: error ? 'var(--c-alert)' : '' }} />
       {error && <Err msg={error} />}
     </div>

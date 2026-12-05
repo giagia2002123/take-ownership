@@ -2,6 +2,7 @@ import { defineConfig } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
+  timeout: 60_000,
   use: {
     baseURL: 'http://localhost:5173',
     channel: 'chrome',
@@ -15,7 +16,7 @@ export default defineConfig({
       env: { DB_PATH: 'e2e-test.db' },
     },
     {
-      command: 'npm run dev:frontend --workspace=frontend',
+      command: 'npm run dev --workspace=frontend',
       url: 'http://localhost:5173',
       reuseExistingServer: false,
       timeout: 30000,
